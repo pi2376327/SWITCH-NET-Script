@@ -521,3 +521,22 @@ mkdir /opt/sdwan-web && cd /opt/sdwan-web
 wget https://github.com/pi2376327/SWITCH-NET-Script/releases/download/sdwan/SDWAN-Web.zip
 unzip SDWAN-Web.zip -d /opt/sdwan-web
 chmod +x install.sh && bash install.sh
+
+#install sniproxy
+mkdir /opt/sniproxy && cd /opt/sniproxy
+wget -N https://github.com/XIU2/SNIProxy/releases/latest/download/sniproxy_linux_amd64.tar.gz
+tar -zxf sniproxy_linux_amd64.tar.gz && mv sniproxy_linux_amd64/* ./ && rm -rf sniproxy_linux_amd64/
+chmod +x sniproxy
+
+cat <<EOF > /etc/systemd/system/sniproxy.service
+[Unit]
+Description=SNI Proxy
+After=network.target
+
+[Service]
+ExecStart=/opt/sniproxy/sniproxy -c /opt/sniproxy/config.yaml -l /op/sniproxy/sni.log
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+EOF
