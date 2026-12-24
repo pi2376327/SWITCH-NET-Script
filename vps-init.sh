@@ -314,7 +314,7 @@ client-config-dir /etc/openvpn/ccd_udp
 client-to-client
 mute 20
 tun-mtu 1400
-up /etc/openvpn/ovpn-up.sh
+#up /etc/openvpn/ovpn-up.sh
 EOF
 
 cat /etc/openvpn/server.conf
