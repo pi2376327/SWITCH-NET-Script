@@ -263,7 +263,7 @@ dh dh.pem
 server 172.18.0.0 255.255.0.0
 push "redirect-gateway def1 bypass-dhcp"
 push "dhcp-option DNS 8.8.8.8"
-keepalive 10 120 
+keepalive 10 60 
 max-clients 1000
 status-version 1
 status /etc/openvpn/openvpn-status.log 10
@@ -283,8 +283,42 @@ tun-mtu 1400
 up /etc/openvpn/ovpn-up.sh
 EOF
 
+##Add server_udp.conf
+cat <<EOF > /etc/openvpn/server_udp.conf
+mode server
+topology subnet 
+port 1199 
+proto udp 
+dev tun1 
+ca ca.crt 
+cert server.crt 
+key server.key 
+dh dh.pem
+server 172.19.0.0 255.255.0.0
+push "redirect-gateway def1 bypass-dhcp"
+push "dhcp-option DNS 8.8.8.8"
+keepalive 10 60 
+max-clients 1000
+status-version 1
+status /etc/openvpn/openvpn-status.log 10
+verb 3
+log /var/log/openvpn.log
+persist-key
+persist-tun
+reneg-sec 0
+script-security 3
+auth-user-pass-verify /etc/openvpn/checkpsw.sh via-env
+username-as-common-name
+verify-client-cert none
+client-config-dir /etc/openvpn/ccd_udp
+client-to-client
+mute 20
+tun-mtu 1400
+up /etc/openvpn/ovpn-up.sh
+EOF
 
 cat /etc/openvpn/server.conf
+cat /etc/openvpn/server_udp.conf
 
 
 read -n 1 -p "continue [y/n] > " char
@@ -335,6 +369,7 @@ EOF
 fi
 
 cat /etc/openvpn/checkpsw.sh
+
 read -n 1 -p "continue [y/n] > " char
 echo 
 if [ "$char" = n ];then exit 0;fi
@@ -353,6 +388,17 @@ if [ ! -d /etc/openvpn/ccd ];then
                 echo ifconfig-push 172.18.1.2 255.255.0.0 >> /etc/openvpn/ccd/peter
                 echo ifconfig-push 172.18.1.3 255.255.0.0 >> /etc/openvpn/ccd/switch-net
                 echo iroute 119.29.29.29 255.255.255.255 >> /etc/openvpn/ccd/switch-net 
+        fi
+fi
+
+if [ ! -d /etc/openvpn/ccd_udp ];then
+        mkdir /etc/openvpn/ccd_udp
+        if [ ! -f /etc/openvpn/ccd_udp/peter ];then
+                touch /etc/openvpn/ccd_udp/peter
+                touch /etc/openvpn/ccd_udp/switch-net
+                echo ifconfig-push 172.19.1.2 255.255.0.0 >> /etc/openvpn/ccd_udp/peter
+                echo ifconfig-push 172.19.1.3 255.255.0.0 >> /etc/openvpn/ccd_udp/switch-net
+                echo iroute 119.29.29.29 255.255.255.255 >> /etc/openvpn/ccd_udp/switch-net 
         fi
 fi
 
